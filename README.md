@@ -140,6 +140,9 @@ Examples:
 # Cyber-specialized DFlash2 drafter
 DRAFTER=blackfrost python3 -m mac up
 
+# Full native 1M context (1,048,576 tokens) with vision on 128 GB+ Macs (~24.3 GiB KV/stream)
+CONTEXT=1048576 PARALLEL=1 PROMPT_CACHE_GIB=32 python3 -m mac up
+
 # Plain target decode without speculative drafting
 DRAFTER=none python3 -m mac up
 
