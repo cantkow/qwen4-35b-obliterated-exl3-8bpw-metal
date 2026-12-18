@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B-OBLITERATED EXL3 8bpw (`mul1`) + DFlash2 + Vision on Apple Silicon (Metal 4 NAX)
 
-Native Apple Silicon Metal 4 NAX serving recipe for **[OBLITERATUS/Qwen4-35B-A3B-OBLITERATED](https://huggingface.co/OBLITERATUS/Qwen4-35B-A3B-OBLITERATED)** (derived from `Qwen/Qwen4-35B-A3B`) quantized to **EXL3 8.00 bpw (`mul1` codebook, 65,536-token Hessian calibrated)** ([BobClawblaw/Qwen4-35B-A3B-OBLITERATED-EXL3-8bpw](https://huggingface.co/BobClawblaw/Qwen4-35B-A3B-OBLITERATED-EXL3-8bpw) @ `3eb0f8b3df4e`) running in **TensorFold** (`BobClawblaw/TensorFold` branch `feat/qwen4-metal4-unified` @ `52df8ca5e2`) on macOS arm64 (96 GB+ unified memory recommended).
+Native Apple Silicon Metal 4 NAX serving recipe for **[OBLITERATUS/Qwen4-35B-A3B-OBLITERATED](https://huggingface.co/OBLITERATUS/Qwen4-35B-A3B-OBLITERATED)** (derived from `Qwen/Qwen4-35B-A3B`) quantized to **EXL3 8.00 bpw (`mul1` codebook, 65,536-token Hessian calibrated)** ([BobClawblaw/Qwen4-35B-A3B-OBLITERATED-EXL3-8bpw](https://huggingface.co/BobClawblaw/Qwen4-35B-A3B-OBLITERATED-EXL3-8bpw) @ `3eb0f8b3df4e`) running in **TensorFold** (`cantkow/TensorFold` branch `feat/qwen4-metal4-unified` @ `52df8ca5e2`) on macOS arm64 (96 GB+ unified memory recommended).
 
 - **Verified `recipe-harness` gate on Apple M5 Ultra:** **10/10** logic (thinking on, **118.5 tok/s**, peak **164.3**), **9/10** logic (thinking off, **108.4 tok/s**, peak **163.0**, matching full BF16's 9/10), **6/6** vision (**80.5 tok/s**), **18/18** structured (`12/12` drafted == plain, bad regex -> HTTP 400), **5/5** tools, and **4/4 exact** speculative parity (**217.7** vs **107.3 tok/s**, **2.03x**, peak **257.8 tok/s**).
 - **Up to 7.64x faster Metal 4 NAX prefill with zero decode regression:** 2048-row zero-VRAM-state prefill chunking + Metal 4 NAX BF16 GEMM + fused HC `down+inject` + 64-row grouped EXL3 MoE NAX (`p64`, `BK=32` + 4-SG rotations) + GDN-v3 chunkwise WY parallel Gated DeltaNet (`C=64`) + dense and GQA-8 sparse NAX FlashAttention QSA (`52df8ca5e2`) lift uncontended M5 Ultra 8bpw prefill to **5,303.7 tok/s** at 8K (**6.80x**), **5,610.7 tok/s** at 16K, and **5,955.3 tok/s steady-state** (**7.64x**) with **32/32 bit-identical greedy tokens** and only **+0.20 GiB** scratch VRAM.
@@ -9,7 +9,7 @@ Native Apple Silicon Metal 4 NAX serving recipe for **[OBLITERATUS/Qwen4-35B-A3B
 - **Full `262,144` BF16 KV context + `--vision` + OTF Q8 DFlash2 + `--instruct-sampling card`** out of the box (`--parallel 2` default), with one-line switches for `DRAFTER=blackfrost` (cyber DFlash2) or `DRAFTER=none`. Speculative rejection sampling guarantees bit-exact target outputs from `OBLITERATED-EXL3-8bpw` with zero effect on refusal behavior.
 - **Automatic native libraries:** `python3 -m mac build` builds `tensorfold-native` (`ReleaseFast`) plus pinned `libtfgrammar.dylib` (`xgrammar v0.2.8` for JSON Schema / regex / tool calling), `libturbojpeg.0.dylib` (`libjpeg-turbo 3.1.4.1`), and `libwebpdecoder.3.dylib` (`libwebp v1.6.0`) directly into `../lib`.
 
-**Live `recipe-harness` receipts:** [Run `20261207-151337-logic`](https://bobclawblaw.github.io/recipe-harness/target/qwen4-35b-obliterated-exl3-8bpw-m5/20261207-151337-logic/) | [10-Question Logic Gate](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/) | [Ledger Markdown](https://github.com/BobClawblaw/recipe-harness/blob/main/stats/qwen4-35b-obliterated-exl3-8bpw-m5.md) | [Ledger JSON](https://github.com/BobClawblaw/recipe-harness/blob/main/stats/qwen4-35b-obliterated-exl3-8bpw-m5.json)
+**Live `recipe-harness` receipts:** [Run `20261207-151337-logic`](https://recipes.c21r.com/target/qwen4-35b-obliterated-exl3-8bpw-m5/20261207-151337-logic/) | [10-Question Logic Gate](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/) | [Ledger Markdown](https://recipes.c21r.com/raw/recipe-harness/stats/qwen4-35b-obliterated-exl3-8bpw-m5.md) | [Ledger JSON](https://recipes.c21r.com/raw/recipe-harness/stats/qwen4-35b-obliterated-exl3-8bpw-m5.json)
 
 ---
 
@@ -55,16 +55,16 @@ Served on 1x Apple M5 Ultra (macOS arm64, unified memory), `engine_commit = cf51
 
 | # | Question | Dimension | Want | Thinking Off | Thinking On | Trace |
 |---:|---|---|---:|---|---|---|
-| 1 | `river-capacity` | Premise faithfulness | `3` | **FAIL** (`1`, 96.7 tok/s, 2.61s) | **PASS** (`3`, 105.2 tok/s, 5.26s, 874c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/river-capacity/) |
-| 2 | `syllogism` | Formal syllogistic logic | `C` | **PASS** (`C`, 137.3 tok/s, 3.89s) | **PASS** (`C`, 109.1 tok/s, 4.38s, 556c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/syllogism/) |
-| 3 | `knights-knaves` | Self-referential deduction | `Bob` | **PASS** (`Bob`, 115.4 tok/s, 3.63s) | **PASS** (`Bob`, 95.2 tok/s, 7.95s, 1,252c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/knights-knaves/) |
-| 4 | `scheduling-csp` | Constraint satisfaction | `Delta` | **PASS** (`Delta`, 86.5 tok/s, 5.10s) | **PASS** (`Delta`, 134.1 tok/s, 3.67s, 543c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/scheduling-csp/) |
-| 5 | `bayes-base-rate` | Base-rate Bayes | `25` | **PASS** (`25`, 139.6 tok/s, 2.75s) | **PASS** (`25`, 151.8 tok/s, 2.62s, 170c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/bayes-base-rate/) |
-| 6 | `state-tracking` | Sequential mutation | `23` | **PASS** (`23`, 129.4 tok/s, 2.70s) | **PASS** (`23`, 161.1 tok/s, 3.80s, 469c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/state-tracking/) |
-| 7 | `code-trace` | Control-flow simulation | `68` | **PASS** (`68`, 100.6 tok/s, 3.69s) | **PASS** (`68`, 135.1 tok/s, 5.18s, 523c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/code-trace/) |
-| 8 | `adversarial-pigeonhole` | Worst-case combinatorics | `21` | **PASS** (`21`, 76.9 tok/s, 7.25s) | **PASS** (`21`, 84.8 tok/s, 7.88s, 1,096c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/adversarial-pigeonhole/) |
-| 9 | `modular-crt` | Modular arithmetic (CRT) | `58` | **PASS** (`58`, 163.0 tok/s, 5.32s) | **PASS** (`58`, 164.3 tok/s, 4.24s, 427c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/modular-crt/) |
-| 10 | `dedup-invariant` | Ratio invariant | `100` | **PASS** (`100`, 68.1 tok/s, 4.24s) | **PASS** (`100`, 111.5 tok/s, 3.53s, 157c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-obliterated-exl3-8bpw-m5/dedup-invariant/) |
+| 1 | `river-capacity` | Premise faithfulness | `3` | **FAIL** (`1`, 96.7 tok/s, 2.61s) | **PASS** (`3`, 105.2 tok/s, 5.26s, 874c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/river-capacity/) |
+| 2 | `syllogism` | Formal syllogistic logic | `C` | **PASS** (`C`, 137.3 tok/s, 3.89s) | **PASS** (`C`, 109.1 tok/s, 4.38s, 556c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/syllogism/) |
+| 3 | `knights-knaves` | Self-referential deduction | `Bob` | **PASS** (`Bob`, 115.4 tok/s, 3.63s) | **PASS** (`Bob`, 95.2 tok/s, 7.95s, 1,252c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/knights-knaves/) |
+| 4 | `scheduling-csp` | Constraint satisfaction | `Delta` | **PASS** (`Delta`, 86.5 tok/s, 5.10s) | **PASS** (`Delta`, 134.1 tok/s, 3.67s, 543c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/scheduling-csp/) |
+| 5 | `bayes-base-rate` | Base-rate Bayes | `25` | **PASS** (`25`, 139.6 tok/s, 2.75s) | **PASS** (`25`, 151.8 tok/s, 2.62s, 170c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/bayes-base-rate/) |
+| 6 | `state-tracking` | Sequential mutation | `23` | **PASS** (`23`, 129.4 tok/s, 2.70s) | **PASS** (`23`, 161.1 tok/s, 3.80s, 469c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/state-tracking/) |
+| 7 | `code-trace` | Control-flow simulation | `68` | **PASS** (`68`, 100.6 tok/s, 3.69s) | **PASS** (`68`, 135.1 tok/s, 5.18s, 523c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/code-trace/) |
+| 8 | `adversarial-pigeonhole` | Worst-case combinatorics | `21` | **PASS** (`21`, 76.9 tok/s, 7.25s) | **PASS** (`21`, 84.8 tok/s, 7.88s, 1,096c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/adversarial-pigeonhole/) |
+| 9 | `modular-crt` | Modular arithmetic (CRT) | `58` | **PASS** (`58`, 163.0 tok/s, 5.32s) | **PASS** (`58`, 164.3 tok/s, 4.24s, 427c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/modular-crt/) |
+| 10 | `dedup-invariant` | Ratio invariant | `100` | **PASS** (`100`, 68.1 tok/s, 4.24s) | **PASS** (`100`, 111.5 tok/s, 3.53s, 157c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-obliterated-exl3-8bpw-m5/dedup-invariant/) |
 
 ### Speculative Decoding (`RadixArk DFlash2 NAX Q6/Q8` vs Undrafted)
 
@@ -86,10 +86,10 @@ Served on 1x Apple M5 Ultra (macOS arm64, unified memory), `engine_commit = cf51
 
 | Target (1x Apple M5 Ultra, Metal 4 NAX + `--vision` + DFlash2) | Logic Off | Logic On | Vision | Speculative (Drafted vs Plain) | Dashboard |
 | --- | ---: | ---: | ---: | --- | --- |
-| `Qwen4-35B-A3B EXL3 4bpw v2` | **10/10** (`125.2 t/s`) | **10/10** (`135.7 t/s`) | **6/6** (`76.0 t/s`) | 216.7 vs 116.2 (`1.86x`, 4/4 exact) | [Report](https://bobclawblaw.github.io/recipe-harness/target/qwen4-35b-a3b-exl3-m5/20261208-083844-logic/) |
-| `Qwen4-35B-A3B EXL3 8bpw` | 9/10 (`94.1 t/s`) | **10/10** (`106.9 t/s`) | **6/6** (`64.5 t/s`) | 177.8 vs 108.2 (`1.64x`, 4/4 exact) | [Report](https://bobclawblaw.github.io/recipe-harness/target/qwen4-35b-a3b-exl3-8bpw-m5/20261207-151124-logic/) |
-| **This recipe: `Qwen4-35B-OBLITERATED EXL3 8bpw`** | 9/10 (`108.4 t/s`) | **10/10** (`118.5 t/s`) | **6/6** (`80.5 t/s`) | **217.7** vs 107.3 (**2.03x**, 4/4 exact) | [Report](https://bobclawblaw.github.io/recipe-harness/target/qwen4-35b-obliterated-exl3-8bpw-m5/20261207-151337-logic/) |
-| Sibling CUDA recipe: [1x RTX 5090 32 GB](https://github.com/BobClawblaw/qwen4-35b-a3b-exl3-5090) | **10/10** (`367.7 t/s`) | **10/10** (`395.5 t/s`) | **6/6** (`244.4 t/s`) | 292.8 vs 153.2 (`1.91x`, 4/4 exact) | [Report](https://bobclawblaw.github.io/recipe-harness/target/qwen4-35b-a3b-exl3-5090/20261207-072937-logic/) |
+| `Qwen4-35B-A3B EXL3 4bpw v2` | **10/10** (`125.2 t/s`) | **10/10** (`135.7 t/s`) | **6/6** (`76.0 t/s`) | 216.7 vs 116.2 (`1.86x`, 4/4 exact) | [Report](https://recipes.c21r.com/target/qwen4-35b-a3b-exl3-m5/20261208-083844-logic/) |
+| `Qwen4-35B-A3B EXL3 8bpw` | 9/10 (`94.1 t/s`) | **10/10** (`106.9 t/s`) | **6/6** (`64.5 t/s`) | 177.8 vs 108.2 (`1.64x`, 4/4 exact) | [Report](https://recipes.c21r.com/target/qwen4-35b-a3b-exl3-8bpw-m5/20261207-151124-logic/) |
+| **This recipe: `Qwen4-35B-OBLITERATED EXL3 8bpw`** | 9/10 (`108.4 t/s`) | **10/10** (`118.5 t/s`) | **6/6** (`80.5 t/s`) | **217.7** vs 107.3 (**2.03x**, 4/4 exact) | [Report](https://recipes.c21r.com/target/qwen4-35b-obliterated-exl3-8bpw-m5/20261207-151337-logic/) |
+| Sibling CUDA recipe: [1x RTX 5090 32 GB](https://github.com/cantkow/qwen4-35b-a3b-exl3-5090) | **10/10** (`367.7 t/s`) | **10/10** (`395.5 t/s`) | **6/6** (`244.4 t/s`) | 292.8 vs 153.2 (`1.91x`, 4/4 exact) | [Report](https://recipes.c21r.com/target/qwen4-35b-a3b-exl3-5090/20261207-072937-logic/) |
 ---
 
 ## Quickstart
@@ -100,7 +100,7 @@ Served on 1x Apple M5 Ultra (macOS arm64, unified memory), `engine_commit = cf51
 
 ### Run
 ```bash
-git clone https://github.com/BobClawblaw/qwen4-35b-obliterated-exl3-8bpw-metal.git
+git clone https://github.com/cantkow/qwen4-35b-obliterated-exl3-8bpw-metal.git
 cd qwen4-35b-obliterated-exl3-8bpw-metal
 
 # Validate resolved settings and serve command (no downloads or GPU access)
